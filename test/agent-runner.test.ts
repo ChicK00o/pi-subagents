@@ -1,4 +1,11 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  getDefaultMaxTurns,
+  getGraceTurns,
+  resetDefaults,
+  setDefaultMaxTurns,
+  setGraceTurns,
+} from "../src/agent-runner.js";
 
 const { createAgentSession } = vi.hoisted(() => ({
   createAgentSession: vi.fn(),
@@ -128,5 +135,60 @@ describe("agent-runner final output capture", () => {
     const result = await resumeAgent(session as any, "Continue");
 
     expect(result).toBe("RESUMED");
+  });
+});
+
+describe("agent-runner — resetDefaults", () => {
+  afterEach(() => {
+    resetDefaults();
+  });
+
+  it("getDefaultMaxTurns returns undefined initially (no turn limit)", () => {
+    expect(getDefaultMaxTurns()).toBeUndefined();
+  });
+
+  it("setDefaultMaxTurns updates the value", () => {
+    setDefaultMaxTurns(10);
+    expect(getDefaultMaxTurns()).toBe(10);
+  });
+
+  it("setDefaultMaxTurns accepts undefined for unlimited", () => {
+    setDefaultMaxTurns(10);
+    setDefaultMaxTurns(undefined);
+    expect(getDefaultMaxTurns()).toBeUndefined();
+  });
+
+  it("setDefaultMaxTurns clamps to minimum 1 (0 means unlimited)", () => {
+    // 0 is treated as unlimited in this implementation
+    setDefaultMaxTurns(0);
+    expect(getDefaultMaxTurns()).toBeUndefined();
+    setDefaultMaxTurns(-5);
+    expect(getDefaultMaxTurns()).toBe(1);
+  });
+
+  it("getGraceTurns returns 5 initially", () => {
+    expect(getGraceTurns()).toBe(5);
+  });
+
+  it("setGraceTurns updates the value", () => {
+    setGraceTurns(20);
+    expect(getGraceTurns()).toBe(20);
+  });
+
+  it("setGraceTurns clamps to minimum 1", () => {
+    setGraceTurns(0);
+    expect(getGraceTurns()).toBe(1);
+  });
+
+  it("resetDefaults restores both values to initial", () => {
+    setDefaultMaxTurns(999);
+    setGraceTurns(777);
+    expect(getDefaultMaxTurns()).toBe(999);
+    expect(getGraceTurns()).toBe(777);
+
+    resetDefaults();
+
+    expect(getDefaultMaxTurns()).toBeUndefined();
+    expect(getGraceTurns()).toBe(5);
   });
 });

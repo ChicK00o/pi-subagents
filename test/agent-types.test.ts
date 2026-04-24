@@ -5,9 +5,9 @@ import {
   getAvailableTypes,
   getConfig,
   getDefaultAgentNames,
-  getMemoryTools,
-  getReadOnlyMemoryTools,
-  getToolsForType,
+  getMemoryToolNames,
+  getReadOnlyMemoryToolNames,
+  getToolNamesForType,
   getUserAgentNames,
   isValidType,
   registerAgents,
@@ -186,8 +186,8 @@ describe("agent type registry", () => {
       })]]);
       registerAgents(agents);
 
-      const tools = getToolsForType("auditor", "/tmp");
-      expect(tools).toHaveLength(3);
+      const names = getToolNamesForType("auditor");
+      expect(names).toHaveLength(3);
     });
 
     it("getConfig falls back to general-purpose for unknown types", () => {
@@ -244,10 +244,9 @@ describe("agent type registry", () => {
     });
   });
 
-  describe("getMemoryTools", () => {
+  describe("getMemoryToolNames", () => {
     it("returns read, write, edit when none exist", () => {
-      const tools = getMemoryTools("/tmp", new Set());
-      const names = tools.map(t => t.name);
+      const names = getMemoryToolNames(new Set());
       expect(names).toContain("read");
       expect(names).toContain("write");
       expect(names).toContain("edit");
@@ -255,27 +254,25 @@ describe("agent type registry", () => {
     });
 
     it("skips tools that already exist", () => {
-      const tools = getMemoryTools("/tmp", new Set(["read", "edit"]));
-      const names = tools.map(t => t.name);
+      const names = getMemoryToolNames(new Set(["read", "edit"]));
       expect(names).toEqual(["write"]);
     });
 
     it("returns empty when all memory tools already exist", () => {
-      const tools = getMemoryTools("/tmp", new Set(["read", "write", "edit"]));
-      expect(tools).toHaveLength(0);
+      const names = getMemoryToolNames(new Set(["read", "write", "edit"]));
+      expect(names).toHaveLength(0);
     });
   });
 
-  describe("getReadOnlyMemoryTools", () => {
+  describe("getReadOnlyMemoryToolNames", () => {
     it("returns only read when missing", () => {
-      const tools = getReadOnlyMemoryTools("/tmp", new Set());
-      const names = tools.map(t => t.name);
+      const names = getReadOnlyMemoryToolNames(new Set());
       expect(names).toEqual(["read"]);
     });
 
     it("returns empty when read already exists", () => {
-      const tools = getReadOnlyMemoryTools("/tmp", new Set(["read"]));
-      expect(tools).toHaveLength(0);
+      const names = getReadOnlyMemoryToolNames(new Set(["read"]));
+      expect(names).toHaveLength(0);
     });
   });
 });
